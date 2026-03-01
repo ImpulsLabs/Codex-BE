@@ -5,6 +5,8 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -25,14 +27,14 @@ class UserController extends Controller
      */
     public function show(string $username)
     {
-        $user = User::where('username', $username)->select('id', 'username', 'name', 'created_at', 'updated_at')->first();
+        $user = User::where('username', $username)->first();
         if (!$user) return response()->json([
             'message' => 'User not found'
         ], 404);
 
         return response()->json([
             'message' => 'Get user success',
-            'category' => $user
+            'user' => $user
         ], 200);
     }
 
@@ -50,6 +52,36 @@ class UserController extends Controller
 
         return response()->json([
             'message' => 'Delete user success'
+        ], 200);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $username)
+    {
+        $user = User::where('username', $username)->first();
+        if (!$user) return response()->json([
+            'message' => 'User not found'
+        ], 404);
+
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'role' => 'required|in:admin,author'
+        ]);
+
+        $validate = $validator->validate();
+
+        $user->update([
+            'name' => $validate['name'],
+            'email' => $validate['email'],
+            'role' => $validate['role']
+        ]);
+
+        return response()->json([
+            'message' => 'Update user success',
+            'user' => $user->fresh()
         ], 200);
     }
 }

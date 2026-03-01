@@ -9,28 +9,26 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
-        Route::post('/register', [ RegisterController::class, 'register' ]);
-        Route::post('/login', [ LoginController::class, 'login' ]);
-        Route::post('/logout', [ LogoutController::class, 'logout' ])->middleware('auth:sanctum');
+        Route::post('/register', [ RegisterController::class, 'register' ]); // all
+        Route::post('/login', [ LoginController::class, 'login' ]); // all 
+        Route::post('/logout', [ LogoutController::class, 'logout' ])->middleware('auth:sanctum'); // admin & author
     });
 
     Route::prefix('categories')->group(function () {
-        Route::get('/', [ CategoryController::class, 'index' ]);
-        Route::get('/{slug}', [ CategoryController::class, 'show' ]);
+        Route::get('/', [ CategoryController::class, 'index' ]); // all
+        Route::get('/{slug}', [ CategoryController::class, 'show' ]); // all
         
-        Route::middleware(['auth:sanctum'])->group(function () {
-            Route::post('/', [ CategoryController::class, 'store' ]);
-            Route::put('/{slug}', [ CategoryController::class, 'update' ]);
-            Route::delete('/{slug}', [ CategoryController::class, 'destroy' ]);
+        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+            Route::post('/', [ CategoryController::class, 'store' ]); // admin & author
+            Route::put('/{slug}', [ CategoryController::class, 'update' ]); // admin & author
+            Route::delete('/{slug}', [ CategoryController::class, 'destroy' ]); // admin & author
         });
     });
 
-    Route::prefix('users')->group(function () {
-        Route::get('/{username}', [ UserController::class, 'show' ]);
-        
-        Route::middleware(['auth:sanctum'])->group(function () {
-            Route::get('/', [ UserController::class, 'index' ]);
-            Route::delete('/{username}', [ UserController::class, 'destroy' ]);
-        });
+    Route::prefix('users')->middleware(['auth:sanctum', 'role:admin'])->group(function () {
+        Route::get('/{username}', [ UserController::class, 'show' ]); // admin
+        Route::get('/', [ UserController::class, 'index' ]); // admin
+        Route::put('/{username}', [ UserController::class, 'update' ]); // admin
+        Route::delete('/{username}', [ UserController::class, 'destroy' ]); // admin
     });
 });
