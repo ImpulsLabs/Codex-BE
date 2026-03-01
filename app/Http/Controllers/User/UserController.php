@@ -66,7 +66,7 @@ class UserController extends Controller
         ], 404);
 
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
+            'fullname' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'role' => 'required|in:admin,author'
         ]);
@@ -74,7 +74,7 @@ class UserController extends Controller
         $validate = $validator->validate();
 
         $user->update([
-            'name' => $validate['name'],
+            'fullname' => $validate['fullname'],
             'email' => $validate['email'],
             'role' => $validate['role']
         ]);

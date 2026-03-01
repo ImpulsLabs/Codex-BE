@@ -31,7 +31,7 @@ class LoginController extends Controller
         return response()->json([
             'message' => 'Login success',
             'user' => [
-                'name' => $user->name,
+                'fullname' => $user->fullname,
                 'username' => $user->username,
                 'email' => $user->email,
                 'role' => $user->role,

@@ -12,7 +12,7 @@ class RegisterController extends Controller
 {
     public function register(Request $request) {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
+            'fullname' => 'required|string|max:255',
             'username' => [
                 'required',
                 'string',
@@ -32,7 +32,7 @@ class RegisterController extends Controller
 
         $validate = $validator->validate();
         $user = User::create([
-            'name' => $validate['name'],
+            'fullname' => $validate['fullname'],
             'username' => $validate['username'],
             'email' => $validate['email'],
             'password' => Hash::make($validate['password']),
@@ -42,9 +42,10 @@ class RegisterController extends Controller
         return response()->json([
             'message' => 'Register success',
             'user' => [
-                'name' => $user->name,
+                'fullname' => $user->fullname,
                 'username' => $user->username,
                 'email' => $user->email,
+                'role' => $user->role,
                 'accessToken' => $token
             ]
         ], 201);
