@@ -57,9 +57,9 @@ class CategoryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $slug)
     {
-        $category = Category::where('id', $id)->first();
+        $category = Category::where('slug', $slug)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);
@@ -73,9 +73,9 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $slug)
     {
-        $category = Category::where('id', $id)->first();
+        $category = Category::where('slug', $slug)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);
@@ -85,7 +85,7 @@ class CategoryController extends Controller
             'slug' => [
                 'required',
                 'regex:/^[a-zA-Z0-9.-]+$/',
-                Rule::unique('categories', 'slug')->ignore($id)
+                Rule::unique('categories', 'slug')->ignore($category->id)
             ],
             'description' => 'nullable|string'
         ]);
@@ -108,9 +108,9 @@ class CategoryController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $slug)
     {
-        $category = Category::where('id', $id)->first();
+        $category = Category::where('slug', $slug)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);

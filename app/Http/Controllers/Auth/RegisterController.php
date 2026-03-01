@@ -13,6 +13,14 @@ class RegisterController extends Controller
     public function register(Request $request) {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
+            'username' => [
+                'required',
+                'string',
+                'min:3',
+                'max:255',
+                'unique:users,username',
+                'regex:/^[A-Za-z][A-Za-z0-9_]*$/'
+            ],
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:5'
         ]);
@@ -25,6 +33,7 @@ class RegisterController extends Controller
         $validate = $validator->validate();
         $user = User::create([
             'name' => $validate['name'],
+            'username' => $validate['username'],
             'email' => $validate['email'],
             'password' => Hash::make($validate['password']),
         ]);
@@ -34,6 +43,7 @@ class RegisterController extends Controller
             'message' => 'Register success',
             'user' => [
                 'name' => $user->name,
+                'username' => $user->username,
                 'email' => $user->email,
                 'accessToken' => $token
             ]

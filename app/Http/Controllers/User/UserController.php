@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+
+class UserController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $users = User::all();
+        return response()->json([
+            'message' => 'Get all users success',
+            'categories' => $users
+        ], 200);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $username)
+    {
+        $user = User::where('username', $username)->first();
+        if (!$user) return response()->json([
+            'message' => 'User not found'
+        ], 404);
+
+        return response()->json([
+            'message' => 'Get user success',
+            'user' => $user
+        ], 200);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $username)
+    {
+        $user = User::where('username', $username)->first();
+        if (!$user) return response()->json([
+            'message' => 'User not found'
+        ], 404);
+
+        $user->delete();
+
+        return response()->json([
+            'message' => 'Delete user success'
+        ], 200);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $username)
+    {
+        $user = User::where('username', $username)->first();
+        if (!$user) return response()->json([
+            'message' => 'User not found'
+        ], 404);
+
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'role' => 'required|in:admin,author'
+        ]);
+
+        $validate = $validator->validate();
+
+        $user->update([
+            'name' => $validate['name'],
+            'email' => $validate['email'],
+            'role' => $validate['role']
+        ]);
+
+        return response()->json([
+            'message' => 'Update user success',
+            'user' => $user->fresh()
+        ], 200);
+    }
+}

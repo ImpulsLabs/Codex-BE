@@ -12,7 +12,7 @@ class LoginController extends Controller
 {
     public function login(Request $request) {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|string',
+            'user' => 'required|string',
             'password' => 'required|string'
         ]);
 
@@ -22,9 +22,9 @@ class LoginController extends Controller
         ], 422);
 
         $validate = $validator->validate();
-        $user = User::where('email', $validate['email'])->first();
+        $user = User::where('email', $validate['user'])->orWhere('username', $validate['user'])->first();
         if (!$user || !Hash::check($validate['password'], $user->password)) return response()->json([
-            'message' => 'Email or password incorrect'
+            'message' => 'User or password incorrect'
         ], 401);
 
         $token = $user->createToken('authToken')->plainTextToken;
@@ -32,7 +32,9 @@ class LoginController extends Controller
             'message' => 'Login success',
             'user' => [
                 'name' => $user->name,
+                'username' => $user->username,
                 'email' => $user->email,
+                'role' => $user->role,
                 'accessToken' => $token
             ]
         ], 200);
