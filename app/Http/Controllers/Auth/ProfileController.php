@@ -16,8 +16,8 @@ class ProfileController extends Controller
     public function me() {
         $user = User::where('id', Auth::id())->first();
         if (!$user) return response()->json([
-            'message' => 'User not found'
-        ], 404);
+            'message' => 'Forbidden'
+        ], 403);
 
         return response()->json([
             'message' => 'Get user success',
@@ -48,8 +48,8 @@ class ProfileController extends Controller
     {
         $user = User::where('id', Auth::id())->first();
         if (!$user) return response()->json([
-            'message' => 'User not found'
-        ], 404);
+            'message' => 'Forbidden'
+        ], 403);
 
         $validator = Validator::make($request->all(), [
             'fullname' => 'required|string|max:255',
@@ -76,8 +76,8 @@ class ProfileController extends Controller
     {
         $user = User::where('id', Auth::id())->first();
         if (!$user) return response()->json([
-            'message' => 'User not found'
-        ], 404);
+            'message' => 'Forbidden'
+        ], 403);
 
         $user->delete();
 
