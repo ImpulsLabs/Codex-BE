@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Category\CategoryController;
+use App\Http\Controllers\Comment\CommentController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,5 +31,14 @@ Route::prefix('v1')->group(function () {
         Route::get('/', [ UserController::class, 'index' ]); // admin
         Route::put('/{username}', [ UserController::class, 'update' ]); // admin
         Route::delete('/{username}', [ UserController::class, 'destroy' ]); // admin
+    });
+
+    Route::prefix('comments')->group(function () {
+        Route::post('/', [ CommentController::class, 'store' ]);
+
+        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+            Route::get('/', [ CommentController::class, 'index' ]);
+            Route::delete('/{id}', [ CommentController::class, 'destroy' ]);
+        });
     });
 });
