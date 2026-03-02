@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Comment\CommentController;
@@ -40,5 +41,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/', [ CommentController::class, 'index' ]);
             Route::delete('/{id}', [ CommentController::class, 'destroy' ]);
         });
+    });
+
+    Route::prefix('profiles')->middleware(['auth:sanctum'])->group(function () {
+        Route::get('/', [ ProfileController::class, 'me' ]);
+        Route::get('/{username}', [ ProfileController::class, 'show' ]);
+        Route::put('/', [ ProfileController::class, 'update' ]);
+        Route::delete('/', [ ProfileController::class, 'destroy' ]);
     });
 });
