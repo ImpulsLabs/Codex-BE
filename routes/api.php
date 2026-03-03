@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Article\ArticleController;
+use App\Http\Controllers\Article\PostController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\ProfileController;
@@ -35,18 +37,30 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::prefix('comments')->group(function () {
-        Route::post('/', [ CommentController::class, 'store' ]);
+        Route::post('/', [ CommentController::class, 'store' ]); // all
 
         Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
-            Route::get('/', [ CommentController::class, 'index' ]);
-            Route::delete('/{id}', [ CommentController::class, 'destroy' ]);
+            Route::get('/', [ CommentController::class, 'index' ]); // ?
+            Route::delete('/{id}', [ CommentController::class, 'destroy' ]); // admin & author
         });
     });
 
-    Route::prefix('profiles')->middleware(['auth:sanctum'])->group(function () {
-        Route::get('/', [ ProfileController::class, 'me' ]);
-        Route::get('/{username}', [ ProfileController::class, 'show' ]);
-        Route::put('/', [ ProfileController::class, 'update' ]);
-        Route::delete('/', [ ProfileController::class, 'destroy' ]);
+    Route::prefix('profiles')->middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+        Route::get('/', [ ProfileController::class, 'me' ]); // admin & author
+        Route::get('/{username}', [ ProfileController::class, 'show' ]); // admin & author
+        Route::put('/', [ ProfileController::class, 'update' ]); // admin & author
+        Route::delete('/', [ ProfileController::class, 'destroy' ]); // admin & author
+    });
+
+    Route::prefix('articles')->group(function () {
+        Route::get('/', [ ArticleController::class, 'index' ]); // all
+        Route::get('/{slug}', [ ArticleController::class, 'show' ]); // all
+    });
+
+    Route::prefix('posts')->middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+        Route::get('/', [ PostController::class, 'index' ]);
+        Route::post('/', [ PostController::class, 'store' ]);
+        Route::put('/{id}', [ PostController::class, 'update' ]);
+        Route::delete('/{id}', [ PostController::class, 'delete' ]);
     });
 });

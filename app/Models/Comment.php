@@ -11,4 +11,8 @@ class Comment extends Model
         'email',
         'message'
     ];
+
+    public function article() {
+        return $this->belongsTo(Article::class);
+    }
 }
