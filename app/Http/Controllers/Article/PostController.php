@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -26,12 +27,10 @@ class PostController extends Controller
         $limit = $request->limit ?? 10;
         $search = $request->search;
 
-        $query = Article::latest();
+        $query = Article::with(['user:id,username,fullname,role', 'category'])->latest();
 
-        if (Auth::user()->role === 'admin') {
-            $query->all();
-        } else if (Auth::user()->role === 'author') {
-            $query->where('user_id', Auth::id())->all();
+        if (Auth::user()->role === 'author') {
+            $query->where('user_id', Auth::id());
         }
 
         if ($search) {
@@ -56,11 +55,23 @@ class PostController extends Controller
             'title' => 'required|string|max:255',
             'slug' => 'required|string|unique:articles,slug|regex:/^[a-zA-Z0-9.-]+$/',
             'content' => 'required|string|min:10',
+            'description' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
-            'status' => 'nullable|in:draft,published'
+            'status' => 'nullable|in:draft,published',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
+        $thumbnailPath = null;
+
+        if ($request->hasFile('thumbnail')) {
+            $thumbnailPath = $request->file('thumbnail')->store('thumbnail', 'public');
+        }
 
         $article = Article::where('slug', $validate['slug'])->first();
         if ($article) return response()->json([
@@ -72,6 +83,8 @@ class PostController extends Controller
             'category_id' => $validate['category_id'] ?? null,
             'title' => $validate['title'],
             'slug' => $validate['slug'] ?? null,
+            'thumbnail' => $thumbnailPath,
+            'description' => $validate['description'] ?? null,
             'content' => Purify::clean($validate['content']),
             'status' => $validate['status'] ?? 'published'
         ]);
@@ -93,6 +106,9 @@ class PostController extends Controller
             'message' => 'Article not found'
         ], 404);
 
+        if ($article->user_id !== Auth::id() && Auth::user()->role !== 'admin') return response()->json([
+            'message' => 'Forbidden'
+        ], 403);
 
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
@@ -103,16 +119,34 @@ class PostController extends Controller
                 Rule::unique('articles', 'slug')->ignore($article->id)
             ],
             'content' => 'required|string|min:10',
+            'description' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
-            'status' => 'nullable|in:draft,published'
+            'status' => 'nullable|in:draft,published',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
+        $thumbnailPath = $article->thumbnail;
         $slug = Str::slug($validate['slug'], '-');
+
+        if ($request->hasFile('thumbnail')) {
+            if ($article->thumbnail && Storage::disk('public')->exists($article->thumbnail)) {
+                Storage::disk('public')->delete($article->thumbnail);
+            }
+
+            $thumbnailPath = $request->file('thumbnail')->store('thumbnail', 'public');
+        }
 
         $article->update([
             'title' => $validate['title'],
             'slug' => $slug,
+            'thumbnail' => $thumbnailPath,
+            'description' => $validate['description'] ?? null,
             'content' => Purify::clean($validate['content']),
             'category_id' => $validate['category_id'] ?? null,
             'status' => $validate['status'] ?? $article->status
@@ -129,7 +163,8 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
-        $article = Article::where('id', $id)->first();
+        $article = Article::find($id);
+
         if (!$article) return response()->json([
             'message' => 'Article not found'
         ], 404);
@@ -137,6 +172,10 @@ class PostController extends Controller
         if ($article->user_id !== Auth::id() && Auth::user()->role !== 'admin') return response()->json([
             'message' => 'Forbidden'
         ], 403);
+
+        if ($article->thumbnail && Storage::disk('public')->exists($article->thumbnail)) {
+            Storage::disk('public')->delete($article->thumbnail);
+        }
 
         $article->delete();
         return response()->json([

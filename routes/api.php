@@ -60,7 +60,7 @@ Route::prefix('v1')->group(function () {
     Route::prefix('posts')->middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
         Route::get('/', [ PostController::class, 'index' ]);
         Route::post('/', [ PostController::class, 'store' ]);
-        Route::put('/{id}', [ PostController::class, 'update' ]);
-        Route::delete('/{id}', [ PostController::class, 'delete' ]);
+        Route::post('/{id}', [ PostController::class, 'update' ]);
+        Route::delete('/{id}', [ PostController::class, 'destroy' ]);
     });
 });

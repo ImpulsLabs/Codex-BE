@@ -17,6 +17,8 @@ return new class extends Migration
             $table->foreignId('category_id')->nullable()->constrained();
             $table->string('title');
             $table->string('slug')->unique();
+            $table->string('thumbnail')->nullable();
+            $table->string('description')->nullable();
             $table->enum('status', ['published', 'draft'])->default('published');
             $table->longText('content');
             $table->timestamps();

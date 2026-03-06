@@ -12,7 +12,9 @@ class Article extends Model
         'content',
         'category_id',
         'user_id',
-        'status'
+        'status',
+        'thumbnail',
+        'description'
     ];
 
     public function user() {
