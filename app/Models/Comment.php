@@ -9,6 +9,11 @@ class Comment extends Model
     protected $fillable = [
         'name',
         'email',
-        'message'
+        'message',
+        'article_id'
     ];
+
+    public function article() {
+        return $this->belongsTo(Article::class);
+    }
 }

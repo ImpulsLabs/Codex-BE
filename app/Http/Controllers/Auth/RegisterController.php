@@ -45,7 +45,7 @@ class RegisterController extends Controller
                 'fullname' => $user->fullname,
                 'username' => $user->username,
                 'email' => $user->email,
-                'role' => $user->role,
+                'role' => $user->role ?? 'author',
                 'accessToken' => $token
             ]
         ], 201);
