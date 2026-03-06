@@ -16,7 +16,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::all();
+        $categories = Category::with(['articles', 'articles.user:id,username,fullname,role'])->get();
         return response()->json([
             'message' => 'Get all categories success',
             'categories' => $categories
@@ -59,7 +59,7 @@ class CategoryController extends Controller
      */
     public function show(string $slug)
     {
-        $category = Category::where('slug', $slug)->first();
+        $category = Category::with(['articles', 'articles.user:id,username,fullname,role'])->where('slug', $slug)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);
