@@ -64,7 +64,7 @@ class CommentController extends Controller
      */
     public function destroy(string $id)
     {
-        $comment = Comment::where('id', $id)->first();
+        $comment = Comment::with(['article'])->where('id', $id)->first();
         if (!$comment) return response()->json([
             'message' => 'Comment not found'
         ], 404);

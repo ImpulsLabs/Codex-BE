@@ -75,7 +75,7 @@ class CategoryController extends Controller
      */
     public function update(Request $request, string $slug)
     {
-        $category = Category::where('slug', $slug)->first();
+        $category = Category::with(['articles', 'articles.user:id,username,fullname,role'])->where('slug', $slug)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);
@@ -110,7 +110,7 @@ class CategoryController extends Controller
      */
     public function destroy(string $slug)
     {
-        $category = Category::where('slug', $slug)->first();
+        $category = Category::with(['articles', 'articles.user:id,username,fullname,role'])->where('slug', $slug)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);

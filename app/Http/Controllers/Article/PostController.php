@@ -100,7 +100,7 @@ class PostController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $article = Article::where('id', $id)->first();
+        $article = Article::with(['user:id,username,fullname,role', 'category'])->where('id', $id)->first();
 
         if (!$article) return response()->json([
             'message' => 'Article not found'
@@ -163,7 +163,7 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
-        $article = Article::find($id);
+        $article = Article::with(['user:id,username,fullname,role', 'category'])->find($id);
 
         if (!$article) return response()->json([
             'message' => 'Article not found'
