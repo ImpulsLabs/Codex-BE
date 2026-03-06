@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Comment;
 
 use App\Http\Controllers\Controller;
+use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -14,7 +15,7 @@ class CommentController extends Controller
      */
     public function index()
     {
-        $comments = Comment::all();
+        $comments = Comment::with(['article'])->get();
         return response()->json([
             'message' => 'Get all comments success',
             'categories' => $comments
@@ -29,15 +30,27 @@ class CommentController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string',
             'email' => 'required|string|email',
-            'message' => 'required|string'
+            'message' => 'required|string',
+            'article_id' => 'required|integer'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
+
+        $article = Article::where('id', $validate['article_id'])->first();
+        if (!$article) return response()->json([
+            'message' => 'Comment not found'
+        ], 404);
 
         $createComment = Comment::create([
             'name' => $validate['name'],
             'email' => $validate['email'],
-            'message' => $validate['message']
+            'message' => $validate['message'],
+            'article_id' => $validate['article_id']
         ]);
 
         return response()->json([
