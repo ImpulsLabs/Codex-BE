@@ -18,6 +18,7 @@ class CommentController extends Controller
         $comments = Comment::with(['article'])->get();
         return response()->json([
             'message' => 'Get all comments success',
+            'comments' => $comments,
             'categories' => $comments
         ], 200);
     }
@@ -55,6 +56,7 @@ class CommentController extends Controller
 
         return response()->json([
             'message' => 'Create comment success',
+            'comment' => $createComment,
             'category' => $createComment
         ], 201);
     }

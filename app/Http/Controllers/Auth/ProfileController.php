@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -53,7 +54,11 @@ class ProfileController extends Controller
 
         $validator = Validator::make($request->all(), [
             'fullname' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email'
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($user->id)
+            ]
         ]);
 
         $validate = $validator->validate();

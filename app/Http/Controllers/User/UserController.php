@@ -18,6 +18,7 @@ class UserController extends Controller
         $users = User::with(['articles', 'articles.category'])->get();
         return response()->json([
             'message' => 'Get all users success',
+            'users' => $users,
             'categories' => $users
         ], 200);
     }
@@ -67,7 +68,11 @@ class UserController extends Controller
 
         $validator = Validator::make($request->all(), [
             'fullname' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($user->id)
+            ],
             'role' => 'required|in:admin,author'
         ]);
 
