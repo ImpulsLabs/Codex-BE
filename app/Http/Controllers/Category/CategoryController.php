@@ -16,7 +16,10 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::with(['articles', 'articles.user:id,username,fullname,role'])->get();
+        $categories = Category::with([
+            'articles:id,user_id,category_id,title,slug,status,created_at',
+            'articles.user:id,username,fullname,role'
+        ])->get();
         return response()->json([
             'message' => 'Get all categories success',
             'categories' => $categories
@@ -45,7 +48,7 @@ class CategoryController extends Controller
         $createCategory = Category::create([
             'name' => $validate['name'],
             'slug' => $slug,
-            'description' => $validate['description']
+            'description' => $validate['description'] ?? null
         ]);
 
         return response()->json([
@@ -59,7 +62,10 @@ class CategoryController extends Controller
      */
     public function show(string $slug)
     {
-        $category = Category::with(['articles', 'articles.user:id,username,fullname,role'])->where('slug', $slug)->first();
+        $category = Category::with([
+            'articles:id,user_id,category_id,title,slug,status,created_at',
+            'articles.user:id,username,fullname,role'
+        ])->where('slug', $slug)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);
@@ -75,7 +81,7 @@ class CategoryController extends Controller
      */
     public function update(Request $request, string $slug)
     {
-        $category = Category::with(['articles', 'articles.user:id,username,fullname,role'])->where('slug', $slug)->first();
+        $category = Category::where('slug', $slug)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);
@@ -110,7 +116,7 @@ class CategoryController extends Controller
      */
     public function destroy(string $slug)
     {
-        $category = Category::with(['articles', 'articles.user:id,username,fullname,role'])->where('slug', $slug)->first();
+        $category = Category::where('slug', $slug)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);

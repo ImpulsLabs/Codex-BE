@@ -15,7 +15,10 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::with(['articles', 'articles.category'])->get();
+        $users = User::with([
+            'articles:id,user_id,category_id,title,slug,status,created_at',
+            'articles.category:id,name,slug'
+        ])->get();
         return response()->json([
             'message' => 'Get all users success',
             'users' => $users,
@@ -28,7 +31,10 @@ class UserController extends Controller
      */
     public function show(string $username)
     {
-        $user = User::with(['articles', 'articles.category'])->where('username', $username)->first();
+        $user = User::with([
+            'articles:id,user_id,category_id,title,slug,status,created_at',
+            'articles.category:id,name,slug'
+        ])->where('username', $username)->first();
         if (!$user) return response()->json([
             'message' => 'User not found'
         ], 404);
@@ -44,7 +50,7 @@ class UserController extends Controller
      */
     public function destroy(string $username)
     {
-        $user = User::with(['articles', 'articles.category'])->where('username', $username)->first();
+        $user = User::where('username', $username)->first();
         if (!$user) return response()->json([
             'message' => 'User not found'
         ], 404);
@@ -61,7 +67,7 @@ class UserController extends Controller
      */
     public function update(Request $request, string $username)
     {
-        $user = User::with(['articles', 'articles.category'])->where('username', $username)->first();
+        $user = User::where('username', $username)->first();
         if (!$user) return response()->json([
             'message' => 'User not found'
         ], 404);

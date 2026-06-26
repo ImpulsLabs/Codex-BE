@@ -15,7 +15,7 @@ class CommentController extends Controller
      */
     public function index()
     {
-        $comments = Comment::with(['article'])->get();
+        $comments = Comment::with(['article:id,title,slug'])->get();
         return response()->json([
             'message' => 'Get all comments success',
             'comments' => $comments,
@@ -42,8 +42,7 @@ class CommentController extends Controller
 
         $validate = $validator->validate();
 
-        $article = Article::where('id', $validate['article_id'])->first();
-        if (!$article) return response()->json([
+        if (!Article::whereKey($validate['article_id'])->exists()) return response()->json([
             'message' => 'Comment not found'
         ], 404);
 
@@ -66,7 +65,7 @@ class CommentController extends Controller
      */
     public function destroy(string $id)
     {
-        $comment = Comment::with(['article'])->where('id', $id)->first();
+        $comment = Comment::where('id', $id)->first();
         if (!$comment) return response()->json([
             'message' => 'Comment not found'
         ], 404);

@@ -15,7 +15,10 @@ class ProfileController extends Controller
      * Display the specified resource.
      */
     public function me() {
-        $user = User::with(['articles', 'articles.category'])->where('id', Auth::id())->first();
+        $user = User::with([
+            'articles:id,user_id,category_id,title,slug,status,created_at',
+            'articles.category:id,name,slug'
+        ])->where('id', Auth::id())->first();
         if (!$user) return response()->json([
             'message' => 'Forbidden'
         ], 403);
@@ -31,7 +34,10 @@ class ProfileController extends Controller
      */
     public function show(string $username)
     {
-        $user = User::with(['articles', 'articles.category'])->where('username', $username)->select(['id', 'fullname', 'username', 'role', 'created_at', 'updated_at'])->first();
+        $user = User::with([
+            'articles:id,user_id,category_id,title,slug,status,created_at',
+            'articles.category:id,name,slug'
+        ])->where('username', $username)->select(['id', 'fullname', 'username', 'role', 'created_at', 'updated_at'])->first();
         if (!$user) return response()->json([
             'message' => 'User not found'
         ], 404);
@@ -47,7 +53,7 @@ class ProfileController extends Controller
      */
     public function update(Request $request)
     {
-        $user = User::with(['articles', 'articles.category'])->where('id', Auth::id())->first();
+        $user = User::where('id', Auth::id())->first();
         if (!$user) return response()->json([
             'message' => 'Forbidden'
         ], 403);
@@ -79,7 +85,7 @@ class ProfileController extends Controller
      */
     public function destroy()
     {
-        $user = User::with(['articles', 'articles.category'])->where('id', Auth::id())->first();
+        $user = User::where('id', Auth::id())->first();
         if (!$user) return response()->json([
             'message' => 'Forbidden'
         ], 403);
