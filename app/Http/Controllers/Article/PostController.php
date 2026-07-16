@@ -106,7 +106,7 @@ class PostController extends Controller
             'message' => 'Article not found'
         ], 404);
 
-        if ($article->user_id !== Auth::id() && Auth::user()->role !== 'admin') return response()->json([
+        if ((int)$article->user_id !== (int)Auth::id() && Auth::user()->role !== 'admin') return response()->json([
             'message' => 'Forbidden'
         ], 403);
 
@@ -169,7 +169,7 @@ class PostController extends Controller
             'message' => 'Article not found'
         ], 404);
 
-        if ($article->user_id !== Auth::id() && Auth::user()->role !== 'admin') return response()->json([
+        if ((int)$article->user_id !== (int)Auth::id() && Auth::user()->role !== 'admin') return response()->json([
             'message' => 'Forbidden'
         ], 403);
 
