@@ -18,8 +18,7 @@ class CommentController extends Controller
         $comments = Comment::with(['article:id,title,slug'])->get();
         return response()->json([
             'message' => 'Get all comments success',
-            'comments' => $comments,
-            'categories' => $comments
+            'comments' => $comments
         ], 200);
     }
 
@@ -43,7 +42,7 @@ class CommentController extends Controller
         $validate = $validator->validate();
 
         if (!Article::whereKey($validate['article_id'])->exists()) return response()->json([
-            'message' => 'Comment not found'
+            'message' => 'Article not found'
         ], 404);
 
         $createComment = Comment::create([
