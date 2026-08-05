@@ -21,8 +21,7 @@ class UserController extends Controller
         ])->get();
         return response()->json([
             'message' => 'Get all users success',
-            'users' => $users,
-            'categories' => $users
+            'users' => $users
         ], 200);
     }
 

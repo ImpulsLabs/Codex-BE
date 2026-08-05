@@ -41,7 +41,7 @@ class PostController extends Controller
 
         $articles = $query->paginate($limit);
         return response()->json([
-            'message' => 'Get article success',
+            'message' => 'Get all articles success',
             'articles' => $articles
         ], 200);
     }
