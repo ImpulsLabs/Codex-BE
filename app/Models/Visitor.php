@@ -10,7 +10,6 @@ class Visitor extends Model
         'article_id',
         'ip_address',
         'user_agent',
-        'country',
         'os',
         'browser',
         'referrer',

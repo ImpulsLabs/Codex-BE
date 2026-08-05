@@ -7,7 +7,6 @@ use App\Models\Article;
 use App\Models\Visitor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
 
 class ArticleController extends Controller
 {
@@ -58,7 +57,6 @@ class ArticleController extends Controller
             'article_id' => $article->id,
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
-            'country' => $this->getCountry($request->ip()),
             'os' => $this->getOS($request->userAgent()),
             'browser' => $this->getBrowser($request->userAgent()),
             'referrer' => $request->headers->get('referer'),
@@ -115,23 +113,5 @@ class ArticleController extends Controller
             if (preg_match($regex, $userAgent)) return $value;
         }
         return 'Unknown Browser';
-    }
-
-    private function getCountry($ip)
-    {
-        if (!$ip || $ip === '127.0.0.1' || $ip === '::1') {
-            return 'Localhost';
-        }
-
-        try {
-            $response = Http::timeout(2)->get("https://ipapi.co/{$ip}/country_name/");
-            if ($response->successful() && !empty($response->body())) {
-                return trim($response->body());
-            }
-        } catch (\Exception $e) {
-            // Silently ignore exception to prevent breaking the response
-        }
-
-        return 'Unknown';
     }
 }

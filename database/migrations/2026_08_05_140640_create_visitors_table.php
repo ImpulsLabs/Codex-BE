@@ -16,7 +16,6 @@ return new class extends Migration
             $table->foreignId('article_id')->constrained('articles')->cascadeOnDelete();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
-            $table->string('country')->nullable();
             $table->string('os')->nullable();
             $table->string('browser')->nullable();
             $table->text('referrer')->nullable();
