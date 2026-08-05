@@ -50,14 +50,34 @@ class CommentController extends Controller
             'name' => $validate['name'],
             'email' => $validate['email'],
             'message' => $validate['message'],
-            'article_id' => $validate['article_id']
+            'article_id' => $validate['article_id'],
+            'is_approved' => false
         ]);
 
         return response()->json([
             'message' => 'Create comment success',
-            'comment' => $createComment,
-            'category' => $createComment
+            'comment' => $createComment
         ], 201);
+    }
+
+    /**
+     * Toggle the approved status of the specified comment.
+     */
+    public function approve(string $id)
+    {
+        $comment = Comment::find($id);
+        if (!$comment) return response()->json([
+            'message' => 'Comment not found'
+        ], 404);
+
+        $comment->update([
+            'is_approved' => !$comment->is_approved
+        ]);
+
+        return response()->json([
+            'message' => 'Comment approval status updated successfully',
+            'comment' => $comment->fresh()
+        ], 200);
     }
 
     /**

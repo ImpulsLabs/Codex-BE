@@ -10,7 +10,12 @@ class Comment extends Model
         'name',
         'email',
         'message',
-        'article_id'
+        'article_id',
+        'is_approved'
+    ];
+
+    protected $casts = [
+        'is_approved' => 'boolean',
     ];
 
     public function article() {
