@@ -42,7 +42,11 @@ class ArticleController extends Controller
      */
     public function show(string $slug)
     {
-        $article = Article::where('slug', $slug)->where('status', 'published')->with([ 'comments', 'category', 'user:id,username,fullname,role' ])->first();
+        $article = Article::where('slug', $slug)->where('status', 'published')->with([
+            'comments' => fn($q) => $q->where('is_approved', true),
+            'category',
+            'user:id,username,fullname,role'
+        ])->first();
         $latestArticles = Article::where('status', 'published')->with(['user:id,username,fullname,role'])->orderByDesc('created_at')->take(3)->get(['id', 'user_id', 'title', 'slug', 'created_at', 'updated_at']);
         if (!$article) return response()->json([
             'message' => 'Article not found'

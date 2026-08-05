@@ -41,6 +41,7 @@ Route::prefix('v1')->group(function () {
 
         Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
             Route::get('/', [ CommentController::class, 'index' ]); // ?
+            Route::patch('/{id}/approve', [ CommentController::class, 'approve' ]); // admin & author toggle
             Route::delete('/{id}', [ CommentController::class, 'destroy' ]); // admin & author
         });
     });
