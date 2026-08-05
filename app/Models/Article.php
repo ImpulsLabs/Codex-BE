@@ -17,6 +17,8 @@ class Article extends Model
         'description'
     ];
 
+    protected $withCount = ['visitors as total_visitor'];
+
     public function user() {
         return $this->belongsTo(User::class);
     }
@@ -27,5 +29,9 @@ class Article extends Model
 
     public function comments() {
         return $this->hasMany(Comment::class);
+    }
+
+    public function visitors() {
+        return $this->hasMany(Visitor::class);
     }
 }
