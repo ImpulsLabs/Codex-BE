@@ -22,7 +22,7 @@ class RegisterController extends Controller
                 'regex:/^[A-Za-z][A-Za-z0-9_]*$/'
             ],
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:5'
+            'password' => 'required|min:8'
         ]);
 
         if ($validator->fails()) return response()->json([
