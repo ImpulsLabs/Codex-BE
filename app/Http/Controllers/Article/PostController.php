@@ -58,7 +58,7 @@ class PostController extends Controller
             'description' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
             'status' => 'nullable|in:draft,published',
-            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp'
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'
         ]);
 
         if ($validator->fails()) return response()->json([
